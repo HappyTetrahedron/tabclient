@@ -65,7 +65,16 @@
                     </button>
                 </div>
             </div>
+            <form id="search-form" role="search" @submit="onSearchSubmit" autocomplete="off">
+                <input id="song-search" type="search" :value="searchQuery" @input="onSearchInput"
+                    placeholder="Search songs" aria-label="Search songs by title"
+                    enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+                <button type="button" id="search-clear" v-if="searchQuery" @click="clearSearch" aria-label="Clear search" class="noto-symbols">✖</button>
+            </form>
             <div id="navigation">
+                <p id="search-empty" class="comment" v-if="!loadingSongList && searchQuery && matchingSongCount == 0">
+                    No song titles match “{{ searchQuery }}”.
+                </p>
                 <div v-for="bucket in display_songlist">
                     <h3>{{ bucket.title }}</h3>
                     <p v-for="song in bucket.songs">

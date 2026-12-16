@@ -41,6 +41,29 @@ input#session-id {
    width: 10px;
 }
 
+/* song search: stays at the top of the panel while the list scrolls */
+form#search-form {
+   position: sticky;
+   top: 0;
+   z-index: 1;
+   display: flex;
+   align-items: center;
+   margin-top: 1em;
+   padding: 0.5em 0;
+}
+
+input#song-search {
+   flex-grow: 1;
+   width: 10px;
+   padding-right: 2.2em;
+}
+
+button#search-clear {
+   margin-left: -2.2em;
+   width: 2em;
+   height: 2em;
+}
+
 @media screen and (min-width: 800px) {
    .hide-desktop {
       display: none;
@@ -106,6 +129,10 @@ input#session-id {
 
    div#sidepanel.hidden {
       display: none;
+   }
+
+   form#search-form {
+      top: -1em; /* the panel's own padding */
    }
 }
 
