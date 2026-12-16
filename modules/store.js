@@ -202,7 +202,10 @@ export const store = reactive({
         this.createDisplaySongList();
     },
 
-    onSearchInput() {
+    // Not v-model: v-model waits for the keyboard's word composition to end,
+    // which on Android means the list only updates after a space.
+    onSearchInput(event) {
+        this.searchQuery = event.target.value;
         this.createDisplaySongList();
     },
 
