@@ -38,12 +38,40 @@ const sharps = [1, 3, 6, 8, 10];
 
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+// Lowercase, strip accents/umlauts (ö -> o) and turn punctuation into spaces,
+// so "eroffnet" finds "eröffnet" and "rudolph red nosed" finds "Red-Nosed".
+export function normalizeForSearch(text) {
+    return (text || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+}
+
+// A song matches when every word of the query appears somewhere in its title,
+// in any order. Songs without a title are matched on their path.
+function titleMatcher(query) {
+    let words = normalizeForSearch(query).split(" ").filter(w => w);
+    if (words.length == 0) {
+        return null;
+    }
+    return song => {
+        let title = normalizeForSearch(song.title || song.path);
+        return words.every(w => title.includes(w));
+    };
+}
+
 export const store = reactive({
     // Song state:
     songlist: [],
     display_songlist: [],
     currentSong: {},
     currentSongPath: "",
+
+    // Search and filtering of the song list:
+    searchQuery: "",
+    matchingSongCount: 0,
 
     loadingSongList: true,
     songLoaded: false,
@@ -174,10 +202,46 @@ export const store = reactive({
         this.createDisplaySongList();
     },
 
+    onSearchInput() {
+        this.createDisplaySongList();
+    },
+
+    clearSearch() {
+        this.searchQuery = "";
+        this.createDisplaySongList();
+        document.getElementById("song-search")?.focus();
+    },
+
+    onSearchSubmit(event) {
+        // Enter (the keyboard's search key on mobile) opens the top result,
+        // or just hides the keyboard when there is no single obvious pick.
+        event.preventDefault();
+        document.getElementById("song-search")?.blur();
+        let first = this.display_songlist[0];
+        if (first && first.songs.length > 0 && this.matchingSongCount == 1) {
+            this.onSongTitlePressed(first.songs[0].path);
+        }
+    },
+
+    // Every active filter is a predicate on a song from the list endpoint.
+    // Metadata filters (category, language, ...) can be added here later.
+    activeSongFilters() {
+        return [
+            titleMatcher(this.searchQuery),
+        ].filter(f => f);
+    },
+
+    filteredSongList() {
+        let filters = this.activeSongFilters();
+        return this.songlist.filter(song => filters.every(f => f(song)));
+    },
+
     createDisplaySongList() {
+        let songs = this.filteredSongList();
+        this.matchingSongCount = songs.length;
         // this utter mess is the product of my sick brain
         let buckets = {};
-        this.songlist.forEach(song => {
+        songs.forEach(song => {
             let cat = song.category || NO_MATCH;
             if (!Object.keys(categories).includes(cat.toLowerCase())) {
                 cat = NO_MATCH;

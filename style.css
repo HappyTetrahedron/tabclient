@@ -100,6 +100,43 @@ div#session-qr {
     justify-content: center;
 }
 
+/* Song search */
+
+form#search-form {
+    background-color: var(--text-background);
+}
+
+input#song-search {
+    /* 16px or more stops iOS from zooming in when the field gets focus */
+    font-size: 16px;
+    font-family: inherit;
+    padding: 0.5em 0.6em;
+    border: 1px solid var(--text-soft);
+    border-radius: 5px;
+    background-color: white;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+input#song-search:focus {
+    outline: none;
+    border-color: var(--link-color);
+    box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+/* we draw our own clear button */
+input#song-search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+button#search-clear {
+    border: none;
+    background: none;
+    color: var(--text-soft);
+    font-size: 0.9em;
+    cursor: pointer;
+}
+
 /* Song list */
 
 div#navigation span.selected {
